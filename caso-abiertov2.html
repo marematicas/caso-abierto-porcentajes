@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Caso Abierto — Brigada de Fraudes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#11100d;
+  --paper:#f4ead2;
+  --paper-dim:#e4d7b8;
+  --carmin:#c0392b;
+  --ambar:#c9a227;
+  --gris:#6b6356;
+  --verde:#5b7553;
+  --shadow:rgba(0,0,0,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"Courier Prime",monospace;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(201,162,39,.10), transparent 45%),
+    radial-gradient(circle at 50% 0%, #1c1a14 0%, var(--ink) 60%);
+  color:var(--paper);
+  min-height:100%;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* film grain */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px 60px;position:relative;z-index:1}
+
+/* ---------- HEADER / HUD ---------- */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:1.5px;
+  font-size:12px;color:var(--gris);margin-bottom:14px;min-height:24px}
+.hud .rank{color:var(--ambar);font-weight:600}
+.hud .score{color:var(--paper)}
+.hud .streak{color:var(--carmin);font-weight:600}
+
+.title-block{text-align:center;margin:6px 0 26px}
+.title-block .stamp{
+  font-family:"Special Elite",monospace;font-size:13px;letter-spacing:6px;
+  color:var(--carmin);border:2px solid var(--carmin);display:inline-block;
+  padding:3px 14px;transform:rotate(-3deg);opacity:.85;margin-bottom:14px;
+}
+.title-block h1{
+  font-family:"Special Elite",monospace;font-size:clamp(30px,9vw,46px);
+  line-height:.95;letter-spacing:1px;color:var(--paper);
+  text-shadow:2px 2px 0 #000;
+}
+.title-block p{color:var(--gris);font-size:13px;margin-top:12px;letter-spacing:.5px}
+
+/* memorándum de bienvenida */
+.briefing{
+  background:var(--paper);color:var(--ink);border-radius:3px;
+  padding:20px 20px 18px 30px;margin:0 0 22px;position:relative;
+  box-shadow:0 8px 22px var(--shadow);
+  background-image:linear-gradient(rgba(180,160,110,.06) 1px,transparent 1px);
+  background-size:100% 26px;
+}
+.briefing::before{
+  content:"";position:absolute;left:18px;top:0;bottom:0;width:1px;
+  background:rgba(192,57,43,.3);
+}
+.briefing::after{
+  content:"";position:absolute;top:-9px;left:24px;width:26px;height:30px;
+  border:3px solid #8a8378;border-bottom:none;border-radius:10px 10px 0 0;
+  transform:rotate(-8deg);opacity:.55;
+}
+.briefing-head{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  font-family:"Special Elite",monospace;font-size:10.5px;letter-spacing:1.5px;
+  color:var(--carmin);text-transform:uppercase;
+  border-bottom:1px dashed #c3b59a;
+  padding-bottom:10px;margin-bottom:12px;
+}
+.briefing p{font-size:14px;line-height:1.62;margin-bottom:10px;color:#2a271f}
+.briefing p:last-child{margin-bottom:0}
+.briefing b{color:var(--carmin)}
+.briefing-sign{font-style:italic;color:var(--gris)!important;font-size:13px!important;
+  margin-top:4px}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  font-family:"Oswald",sans-serif;font-weight:500;text-transform:uppercase;
+  letter-spacing:2px;font-size:15px;cursor:pointer;border:none;width:100%;
+  padding:16px;background:var(--paper);color:var(--ink);border-radius:2px;
+  transition:transform .12s ease, box-shadow .12s ease;
+  box-shadow:0 4px 0 #b9ac88, 0 6px 14px var(--shadow);
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9ac88,0 2px 6px var(--shadow)}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid var(--gris);
+  box-shadow:none;font-size:13px;padding:12px}
+.btn.ghost:active{transform:translateY(1px);background:rgba(244,234,210,.06)}
+.btn.ghost-dark{background:transparent;color:var(--ink);border:1px solid var(--gris);
+  box-shadow:none;font-size:13px;padding:12px}
+.btn.ghost-dark:active{transform:translateY(1px);background:rgba(17,16,13,.06)}
+.btn.amber{background:var(--ambar);box-shadow:0 4px 0 #9a7c1d,0 6px 14px var(--shadow)}
+.btn.amber:active{box-shadow:0 1px 0 #9a7c1d}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+/* ---------- MENU CARDS ---------- */
+.menu-grid{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.mode-card{
+  background:var(--paper);color:var(--ink);border-radius:3px;padding:18px 18px;
+  cursor:pointer;text-align:left;position:relative;overflow:hidden;
+  box-shadow:0 5px 0 #b9ac88,0 8px 18px var(--shadow);
+  transition:transform .12s ease;
+  border-left:6px solid var(--carmin);
+}
+.mode-card:active{transform:translateY(3px)}
+.mode-card h3{font-family:"Oswald",sans-serif;text-transform:uppercase;
+  letter-spacing:1.5px;font-size:19px;font-weight:600;margin-bottom:4px}
+.mode-card p{font-size:13px;color:var(--gris);line-height:1.4}
+.mode-card .casefile{position:absolute;top:8px;right:10px;
+  font-family:"Special Elite",monospace;font-size:10px;color:var(--carmin);
+  letter-spacing:2px;opacity:.6;transform:rotate(4deg)}
+.mode-card.locked{filter:grayscale(.7);opacity:.55;border-left-color:var(--gris)}
+.mode-card.locked .casefile{color:var(--gris)}
+
+/* ---------- LEVEL SELECT ---------- */
+.lvl-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.lvl{display:flex;align-items:center;gap:14px;background:rgba(244,234,210,.05);
+  border:1px solid #3a362c;border-radius:3px;padding:13px 14px;cursor:pointer;
+  transition:background .12s}
+.lvl:active{background:rgba(244,234,210,.1)}
+.lvl .num{font-family:"Special Elite",monospace;font-size:22px;color:var(--ambar);
+  min-width:30px;text-align:center}
+.lvl .meta{flex:1}
+.lvl .meta h4{font-family:"Oswald",sans-serif;text-transform:uppercase;
+  letter-spacing:1px;font-size:15px;font-weight:500}
+.lvl .meta small{color:var(--gris);font-size:12px}
+.lvl .lock{color:var(--gris);font-size:18px}
+.lvl.locked{opacity:.45;pointer-events:none}
+.lvl .stars{font-size:13px;letter-spacing:2px;color:var(--ambar)}
+
+/* ---------- GAME / DOSSIER ---------- */
+.dossier{
+  background:var(--paper);color:var(--ink);border-radius:3px;
+  padding:22px 20px 24px;position:relative;
+  box-shadow:0 10px 30px var(--shadow);
+  background-image:linear-gradient(rgba(180,160,110,.06) 1px,transparent 1px);
+  background-size:100% 28px;
+  min-height:240px;
+}
+.dossier::before{
+  content:"";position:absolute;left:30px;top:0;bottom:0;width:1px;
+  background:rgba(192,57,43,.25);
+}
+.dossier .filetag{
+  font-family:"Special Elite",monospace;font-size:11px;letter-spacing:2px;
+  color:var(--carmin);text-transform:uppercase;margin-bottom:14px;
+  display:flex;justify-content:space-between;
+}
+.dossier .filetag .case-no{color:var(--gris)}
+.prompt{font-size:16.5px;line-height:1.55;color:var(--ink);margin-bottom:6px;
+  font-weight:400}
+.prompt b{color:var(--carmin)}
+.q-data{font-family:"Oswald",sans-serif;font-size:15px;color:#3a362c;margin-top:10px}
+
+/* answer area */
+.answer-zone{margin-top:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font-family:"Oswald",sans-serif;font-weight:500;font-size:18px;
+  background:#1c1a14;color:var(--paper);border:none;border-radius:2px;
+  padding:16px 8px;cursor:pointer;transition:transform .1s, background .15s;
+  box-shadow:0 3px 0 #000}
+.opt:active{transform:translateY(2px)}
+.opt.correct{background:var(--verde);color:#fff}
+.opt.wrong{background:var(--carmin);color:#fff}
+.opt:disabled{pointer-events:none}
+
+/* numeric input */
+.numpad-wrap{display:flex;gap:8px;align-items:stretch}
+.numfield{flex:1;font-family:"Oswald",sans-serif;font-size:26px;text-align:center;
+  background:#fff;border:2px solid #3a362c;border-radius:2px;color:var(--ink);
+  padding:12px;width:100%;letter-spacing:1px}
+.numfield:focus{outline:none;border-color:var(--carmin)}
+
+/* verdict (scene mode) */
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.verdict button{font-family:"Oswald",sans-serif;font-weight:600;font-size:16px;
+  text-transform:uppercase;letter-spacing:1px;padding:18px 8px;border:none;
+  border-radius:2px;cursor:pointer;box-shadow:0 3px 0 #000}
+.verdict .ok{background:#1c1a14;color:var(--verde)}
+.verdict .fraud{background:#1c1a14;color:var(--carmin)}
+.verdict button:active{transform:translateY(2px)}
+.verdict button:disabled{pointer-events:none}
+
+/* receipt for scene mode */
+.receipt{background:#fdfaf0;border:1px dashed #b9ac88;border-radius:2px;
+  padding:16px;font-family:"Courier Prime",monospace;color:#2a271f;
+  margin-top:14px;font-size:14px;line-height:1.7}
+.receipt .r-head{text-align:center;font-weight:700;letter-spacing:2px;
+  border-bottom:1px dashed #b9ac88;padding-bottom:8px;margin-bottom:8px;
+  text-transform:uppercase;font-size:12px}
+.receipt .r-line{display:flex;justify-content:space-between}
+.receipt .r-total{border-top:1px solid #2a271f;margin-top:8px;padding-top:8px;
+  font-weight:700;display:flex;justify-content:space-between}
+
+/* estimation bar */
+.estim{margin-top:18px}
+.estim .bar-label{font-family:"Oswald",sans-serif;text-transform:uppercase;
+  letter-spacing:1px;font-size:13px;color:var(--gris);margin-bottom:8px}
+.bar-track{position:relative;height:46px;background:#1c1a14;border-radius:3px;
+  border:1px solid #3a362c;touch-action:none;cursor:pointer;overflow:hidden}
+.bar-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(
+  90deg, rgba(201,162,39,.35), rgba(201,162,39,.6));width:0%}
+.bar-marker{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--paper);
+  left:0%;box-shadow:0 0 8px rgba(0,0,0,.6)}
+.bar-marker::after{content:"";position:absolute;top:-10px;left:50%;
+  transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--paper)}
+.bar-scale{display:flex;justify-content:space-between;font-family:"Oswald",sans-serif;
+  font-size:11px;color:var(--gris);margin-top:4px}
+.estim-val{text-align:center;font-family:"Special Elite",monospace;font-size:24px;
+  color:var(--ambar);margin-top:10px}
+.nudge-row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.nudge{font-family:"Oswald",sans-serif;font-weight:600;font-size:16px;
+  background:#1c1a14;color:var(--paper);border:1px solid #3a362c;border-radius:2px;
+  padding:10px 0;flex:1;max-width:72px;cursor:pointer;box-shadow:0 2px 0 #000;
+  transition:transform .1s, background .12s}
+.nudge:active{transform:translateY(2px);background:rgba(201,162,39,.2)}
+.target-marker{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--carmin);
+  display:none}
+
+/* feedback / hint */
+.feedback{margin-top:16px;padding:14px 16px;border-radius:2px;font-size:14.5px;
+  line-height:1.5;display:none;animation:fadeIn .25s ease}
+.feedback.hint{background:rgba(201,162,39,.14);border-left:4px solid var(--ambar);
+  color:#5a4a12}
+.feedback.good{background:rgba(91,117,83,.16);border-left:4px solid var(--verde);
+  color:#33442e;font-weight:700}
+.feedback.bad{background:rgba(192,57,43,.12);border-left:4px solid var(--carmin);
+  color:#7a241b}
+.feedback .lbl{font-family:"Oswald",sans-serif;text-transform:uppercase;
+  letter-spacing:2px;font-size:11px;display:block;margin-bottom:4px;opacity:.8}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.next-row{margin-top:18px;display:none}
+
+/* round progress */
+.round-bar{display:flex;gap:5px;margin:0 0 16px}
+.round-bar .pip{flex:1;height:5px;background:#3a362c;border-radius:3px}
+.round-bar .pip.done{background:var(--verde)}
+.round-bar .pip.fail{background:var(--carmin)}
+.round-bar .pip.cur{background:var(--ambar)}
+
+/* timer */
+.timer-track{height:4px;background:#3a362c;border-radius:3px;margin-bottom:14px;
+  overflow:hidden}
+.timer-fill{height:100%;background:var(--carmin);width:100%;
+  transition:width .2s linear}
+
+/* ---------- RESULTS ---------- */
+.result-card{background:var(--paper);color:var(--ink);border-radius:3px;
+  padding:30px 22px;text-align:center;box-shadow:0 10px 30px var(--shadow)}
+.result-card .stamp-big{font-family:"Special Elite",monospace;color:var(--carmin);
+  border:3px solid var(--carmin);display:inline-block;padding:8px 20px;
+  font-size:20px;letter-spacing:4px;transform:rotate(-4deg);margin-bottom:18px}
+.result-card h2{font-family:"Oswald",sans-serif;text-transform:uppercase;
+  letter-spacing:2px;font-size:22px;margin-bottom:6px}
+.result-stats{display:flex;justify-content:center;gap:24px;margin:20px 0}
+.result-stats div{text-align:center}
+.result-stats .n{font-family:"Special Elite",monospace;font-size:34px;color:var(--ink)}
+.result-stats .l{font-family:"Oswald",sans-serif;text-transform:uppercase;
+  font-size:11px;letter-spacing:1px;color:var(--gris)}
+.result-stars{font-size:34px;letter-spacing:6px;color:var(--ambar);margin:6px 0 4px}
+.res-guide{font-family:"Courier Prime",monospace;font-size:13px;color:#3a362c;
+  line-height:1.5;margin-bottom:16px;padding:10px 12px;background:rgba(201,162,39,.12);
+  border-left:3px solid var(--ambar);border-radius:2px;text-align:left}
+
+/* dossier intro for level */
+.case-intro{background:var(--paper);color:var(--ink);border-radius:3px;
+  padding:24px 22px;box-shadow:0 10px 30px var(--shadow);margin-bottom:18px}
+.case-intro .ci-tag{font-family:"Special Elite",monospace;color:var(--carmin);
+  font-size:11px;letter-spacing:2px;margin-bottom:10px}
+.case-intro h2{font-family:"Special Elite",monospace;font-size:24px;
+  line-height:1.1;margin-bottom:10px}
+.case-intro p{font-size:14px;line-height:1.55;color:#3a362c}
+
+/* ejemplos resueltos (nivel encadenados) */
+.worked-intro{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:2px;
+  font-size:12px;color:var(--ambar);margin:4px 0 12px;text-align:center}
+.worked{
+  background:var(--paper);color:var(--ink);border-radius:3px;
+  padding:18px 18px 18px 28px;margin-bottom:14px;position:relative;
+  box-shadow:0 6px 18px var(--shadow);
+  background-image:linear-gradient(rgba(180,160,110,.06) 1px,transparent 1px);
+  background-size:100% 26px;
+}
+.worked::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:1px;
+  background:rgba(192,57,43,.28)}
+.worked .w-tag{font-family:"Special Elite",monospace;font-size:11px;letter-spacing:2px;
+  color:var(--carmin);text-transform:uppercase;margin-bottom:8px}
+.worked .w-enun{font-size:14.5px;line-height:1.5;color:var(--ink);margin-bottom:12px}
+.worked .w-enun b{color:var(--carmin)}
+.worked .w-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;font-size:14px;
+  line-height:1.45;color:#2a271f}
+.worked .w-step .w-n{font-family:"Special Elite",monospace;color:var(--ambar);
+  min-width:18px;text-align:center;flex-shrink:0}
+.worked .w-step .w-op{font-family:"Oswald",sans-serif;font-weight:500;color:#1c1a14;
+  background:rgba(201,162,39,.16);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.worked .w-res{margin-top:10px;padding-top:10px;border-top:1px solid #c3b59a;
+  font-family:"Oswald",sans-serif;font-weight:600;font-size:15px;color:var(--verde);
+  text-transform:uppercase;letter-spacing:.5px}
+.worked .w-key{margin-top:8px;font-size:13px;font-style:italic;color:var(--gris)}
+
+/* views */
+.view{display:none;animation:fadeIn .3s ease}
+.view.active{display:block}
+
+/* back link */
+.back{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:2px;
+  font-size:12px;color:var(--gris);background:none;border:none;cursor:pointer;
+  padding:4px 0;margin-bottom:8px}
+.back:active{color:var(--paper)}
+
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}
+  40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+.flash-amber{animation:flashA .5s}
+@keyframes flashA{0%{box-shadow:0 10px 30px var(--shadow)}
+  50%{box-shadow:0 0 0 3px var(--ambar),0 10px 30px var(--shadow)}
+  100%{box-shadow:0 10px 30px var(--shadow)}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ MENU ============ -->
+  <div class="view active" id="view-menu">
+    <div class="hud">
+      <span class="rank" id="hud-rank">CADETE</span>
+      <span class="score" id="hud-score">EXP 0</span>
+    </div>
+    <div class="title-block">
+      <span class="stamp">CONFIDENCIAL</span>
+      <h1>Caso<br>Abierto</h1>
+      <p>Brigada de Fraudes · Departamento de Porcentajes</p>
+    </div>
+
+    <div class="briefing" id="briefing">
+      <div class="briefing-head">
+        <span>MEMORÁNDUM INTERNO</span>
+        <span>DE: EL COMISARIO</span>
+      </div>
+      <p>Bienvenido a la Brigada, detective. La ciudad está llena de tiendas que inflan rebajas,
+      facturas con el IVA torcido y subidas de precio que no cuadran. Tu trabajo: <b>destapar el
+      fraude haciendo las cuentas que otros no saben hacer</b>.</p>
+      <p>Tu única arma son los porcentajes. Calcula descuentos, deshaz subidas, persigue el precio
+      original… y atrapa a quien intenta colártela. Resuelve casos, encadena aciertos y <b>asciende
+      de Cadete a Comisario Jefe</b>.</p>
+      <p class="briefing-sign">— Abre tu primer expediente cuando estés listo.</p>
+    </div>
+
+    <div class="menu-grid" id="mode-list"></div>
+    <button class="btn ghost" id="btn-reset" style="margin-top:22px">Borrar expediente</button>
+    <p style="text-align:center;color:#46423a;font-size:11px;margin-top:20px;
+       font-family:'Oswald',sans-serif;letter-spacing:1px">
+       I.E.S. MARTÍN RIVERO · RONDA · 3º ESO</p>
+  </div>
+
+  <!-- ============ LEVEL SELECT ============ -->
+  <div class="view" id="view-levels">
+    <button class="back" data-go="menu">‹ Volver</button>
+    <div class="hud"><span class="rank" id="lvl-mode-name"></span></div>
+    <div class="title-block" style="margin:0 0 18px">
+      <h1 style="font-size:30px" id="lvl-title">Casos</h1>
+      <p id="lvl-sub"></p>
+    </div>
+    <div class="lvl-list" id="lvl-list"></div>
+  </div>
+
+  <!-- ============ CASE INTRO ============ -->
+  <div class="view" id="view-intro">
+    <button class="back" data-go="levels">‹ Archivo</button>
+    <div class="case-intro">
+      <div class="ci-tag" id="intro-tag">EXPEDIENTE</div>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+    </div>
+    <div id="intro-examples"></div>
+    <button class="btn amber" id="btn-start-case">Abrir el caso ›</button>
+  </div>
+
+  <!-- ============ GAME ============ -->
+  <div class="view" id="view-game">
+    <div class="hud">
+      <span class="rank" id="g-mode"></span>
+      <span class="score" id="g-score">0 PTS</span>
+      <span class="streak" id="g-streak"></span>
+    </div>
+    <div class="timer-track" id="timer-track" style="display:none">
+      <div class="timer-fill" id="timer-fill"></div>
+    </div>
+    <div class="round-bar" id="round-bar"></div>
+
+    <div class="dossier" id="dossier">
+      <div class="filetag">
+        <span id="file-type">DECLARACIÓN</span>
+        <span class="case-no" id="file-no">Nº 000</span>
+      </div>
+      <div class="prompt" id="prompt"></div>
+      <div class="q-data" id="q-data"></div>
+
+      <div class="answer-zone" id="answer-zone"></div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="next-row" id="next-row">
+        <button class="btn amber" id="btn-next">Siguiente caso ›</button>
+      </div>
+    </div>
+    <button class="back" data-go="levels" style="margin-top:14px">✕ Abandonar caso</button>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div class="view" id="view-result">
+    <div class="result-card">
+      <span class="stamp-big" id="res-stamp">CASO CERRADO</span>
+      <h2 id="res-title">Informe final</h2>
+      <div class="result-stars" id="res-stars"></div>
+      <div class="result-stats">
+        <div><div class="n" id="res-correct">0</div><div class="l">Resueltos</div></div>
+        <div><div class="n" id="res-pts">0</div><div class="l">Puntos</div></div>
+        <div><div class="n" id="res-best">0</div><div class="l">Racha máx</div></div>
+      </div>
+      <div id="res-msg" style="color:var(--gris);font-size:14px;margin-bottom:18px;
+        line-height:1.5"></div>
+      <p class="res-guide">¿Y ahora? Vuelve al inicio para empezar otra misión, o repite este caso para mejorar tu marca.</p>
+      <button class="btn amber" id="btn-retry" style="margin-bottom:10px">Repetir caso</button>
+      <button class="btn ghost-dark" id="btn-back-menu" style="margin-bottom:10px">↩ Volver al inicio</button>
+      <button class="btn ghost-dark" id="btn-back-levels">Elegir otro nivel</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   ALMACENAMIENTO
+   ============================================================ */
+const SAVE_KEY = "casoAbierto_v1";
+const defaultSave = () => ({
+  exp: 0,
+  best: {},          // best[modeId+levelId] = {stars, pts}
+  unlocked: { interrogatorio:1, estimacion:1, escena:1 }, // niveles desbloqueados por modo
+  modesUnlocked: { interrogatorio:true, estimacion:false, escena:false },
+  errors: {}         // diagnóstico: errors[levelId] = {hits, miss}
+});
+let save = load();
+function load(){
+  try{ const r = localStorage.getItem(SAVE_KEY); if(r) return Object.assign(defaultSave(), JSON.parse(r)); }
+  catch(e){}
+  return defaultSave();
+}
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+
+/* ============================================================
+   RANGOS
+   ============================================================ */
+const RANKS = [
+  {min:0,    name:"CADETE"},
+  {min:300,  name:"AGENTE"},
+  {min:800,  name:"INSPECTOR"},
+  {min:1600, name:"COMISARIO"},
+  {min:2800, name:"COMISARIO JEFE"}
+];
+function rankOf(exp){ let r=RANKS[0]; for(const x of RANKS){ if(exp>=x.min) r=x; } return r.name; }
+
+/* ============================================================
+   UTILES
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const rint = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+function fmt(n){
+  // formato español: coma decimal, hasta 2 decimales sin ceros sobrantes
+  const r = Math.round(n*100)/100;
+  if(Number.isInteger(r)) return r.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  let s = r.toFixed(2).replace(/0$/,'');
+  return s.replace('.',',');
+}
+function eq(a,b){ return Math.abs(a-b) < 0.011; }
+
+/* bancos de contexto procedural */
+/* Catálogo con precios realistas: cada producto solo admite cantidades base
+   verosímiles (y limpias: múltiplos de 50/100). Así no salen zapatillas a 672 €. */
+const CATALOGO = [
+  {art:"el", n:"ordenador",          pl:false, bases:[400,500,600,700,800,900]},
+  {art:"el", n:"portátil",           pl:false, bases:[400,500,600,700,800]},
+  {art:"la", n:"tableta",            pl:false, bases:[200,250,300,400,500]},
+  {art:"el", n:"teléfono móvil",     pl:false, bases:[200,300,400,500,600,700,800]},
+  {art:"la", n:"consola",            pl:false, bases:[250,300,400,500]},
+  {art:"la", n:"bicicleta",          pl:false, bases:[150,200,250,300,400,500,600]},
+  {art:"el", n:"televisor",          pl:false, bases:[250,300,400,500,600,700,800]},
+  {art:"la", n:"lavadora",           pl:false, bases:[250,300,400,500,600]},
+  {art:"el", n:"frigorífico",        pl:false, bases:[300,400,500,600,700,800]},
+  {art:"la", n:"cámara de fotos",    pl:false, bases:[250,300,400,500,600,700]},
+  {art:"el", n:"patinete eléctrico", pl:false, bases:[200,250,300,400,500]},
+  {art:"el", n:"sofá",               pl:false, bases:[300,400,500,600,700,800,900]},
+  {art:"las",n:"zapatillas",         pl:true,  bases:[150,200]},
+  {art:"los",n:"auriculares",        pl:true,  bases:[150,200,250,300]},
+  {art:"la", n:"mochila",            pl:false, bases:[150,200]},
+  {art:"el", n:"monopatín",          pl:false, bases:[150,200,250]}
+];
+/* elige producto + una de sus cantidades realistas */
+function prodPrecio(){ const it=pick(CATALOGO); return {art:it.art, n:it.n, pl:it.pl, base:pick(it.bases)}; }
+/* elige un producto cuyo rango de precios admita esta cantidad */
+function prodParaBase(base){ const c=CATALOGO.filter(it=>it.bases.includes(base)); return (c.length?pick(c):pick(CATALOGO)); }
+/* contracción de la preposición: de+el = del */
+function deArt(art){ return art==="el" ? "del" : "de "+art; }   // del, de la, de los, de las
+const PERSONAS = ["Raúl","Elena","Mario","Lucía","Javier","Ana","Pepe","Marta","Hugo","Nadia","Iván","Sara"];
+const TIENDAS = ["Bazar El Faro","Tienda Solano","Comercio Las Rejas","Almacenes Quirós",
+  "Mercería Beltrán","Electro Galán","Boutique Aurora"];
+const LUGARES = ["el embalse del Tajo","el club de fútbol","la fábrica de tornillos",
+  "el aparcamiento municipal","la biblioteca","el polideportivo"];
+
+/* Bancos de porcentajes.
+   Clave: si la cantidad base es múltiplo de 100, CUALQUIER porcentaje entero
+   da un resultado limpio. Eso permite usar 18%, 63%, 74%... sin decimales feos.
+   Mezclamos valores "incómodos" (mayoría) con algunos ancla para variedad real. */
+const PCT_AMPLIO = [11,12,13,14,16,17,18,19,21,22,23,24,26,27,28,29,31,32,33,34,
+  36,37,38,39,41,42,43,44,46,47,48,52,53,54,55,56,57,58,59,61,62,63,64,66,67,68,
+  69,71,72,73,74,76,77,78,79,82,84,86,88,92,94,96];
+const PCT_ANCLA  = [10,15,20,25,30,40,60,75,80,90];
+const PCT_OVER   = [110,115,120,125,130,140,150,160];
+/* Devuelve un porcentaje variado: ~70% incómodos, ~30% ancla. Opción >100%. */
+function pctVar(opts={}){
+  const r=Math.random();
+  if(opts.over && r<0.12) return pick(PCT_OVER);
+  if(r<0.70) return pick(PCT_AMPLIO);
+  return pick(PCT_ANCLA);
+}
+/* Porcentaje de variación (descuentos/subidas razonables) pero variado. */
+function pctDescuento(){ return pick([7,8,11,12,13,14,16,17,18,19,21,22,23,24,26,27,28,32,33,34,36,37,38,42,45,48]); }
+const BASES_100 = [200,300,400,500,600,700,800,900];       // múltiplos de 100 → resultado entero
+const BASES_50  = [150,250,350,450,550,650,750];            // múltiplos de 50 → puede dar ,5
+
+/* ============================================================
+   GENERADORES DE PREGUNTA (uno por nivel)
+   Cada uno devuelve:
+   {prompt, fileType, answer, kind:'num'|'opt'|'pct',
+    unit, hints:[h1,h2], options?, sceneData?}
+   ============================================================ */
+
+// NIVEL 1 — cálculo directo: el x% de N
+function genDirecto(hard){
+  const p = pctVar({over:true});
+  // base múltiplo de 100 (resultado entero); a veces de 50 para introducir ,5
+  const base = Math.random()<0.78 ? pick(BASES_100) : pick(BASES_50);
+  const ans = base*p/100;
+  return {
+    fileType:"INVENTARIO",
+    prompt:`Calcula el <b>${p}%</b> de <b>${fmt(base)}</b>.`,
+    answer:ans, kind:"num", unit:"",
+    hints:[
+      `Para hallar un porcentaje, multiplica por el tanto por uno: ${p}% = ${fmt(p/100)}.`,
+      `Operación: ${fmt(p/100)} · ${fmt(base)} = ?  (o bien ${p}/100 · ${fmt(base)})`
+    ]
+  };
+}
+
+// NIVEL 2 — inverso total: el x% de una cantidad es A, halla la cantidad
+function genInversoTotal(hard){
+  // total múltiplo de 100 + porcentaje variado → parte entera, total limpio
+  const total = pick(BASES_100);
+  const p = pctVar();
+  const parte = total*p/100;
+  const ctx = pick([
+    {t:`En ${pick(LUGARES)} hay <b>${fmt(parte)}</b> unidades contabilizadas, que son el <b>${p}%</b> del total. ¿Cuál es el total?`},
+    {t:`${pick(PERSONAS)} ha pagado <b>${fmt(parte)} €</b>, que corresponden al <b>${p}%</b> del precio total. ¿Cuál era el precio total?`},
+    {t:`El <b>${p}%</b> de una cantidad es <b>${fmt(parte)}</b>. ¿Cuál es la cantidad?`}
+  ]);
+  return {
+    fileType:"PARTE INCOMPLETO",
+    prompt:ctx.t,
+    answer:total, kind:"num", unit:"",
+    hints:[
+      `Aquí conoces la parte (${fmt(parte)}) y su porcentaje (${p}%). Buscas el 100%.`,
+      `Plantea: ${p}/100 · x = ${fmt(parte)}  →  x = ${fmt(parte)} · 100 / ${p}`
+    ]
+  };
+}
+
+// NIVEL 3 — inverso porcentaje: qué % es A de B
+function genInversoPct(hard){
+  // Elegimos el % objetivo (variado) y un total que haga la parte entera.
+  const p = pctVar();
+  // total múltiplo de 100 garantiza parte entera para cualquier p
+  const ctxType = pick(["abstracto","piezas","votos"]);
+  let total, parte, ctx;
+  if(ctxType==="abstracto" || ctxType==="votos"){
+    total = pick([200,300,400,500]);
+    parte = total*p/100;
+    ctx = ctxType==="votos"
+      ? `En una votación de <b>${fmt(total)}</b> personas, <b>${fmt(parte)}</b> votaron a favor. ¿Qué porcentaje votó a favor?`
+      : `¿Qué porcentaje representa <b>${fmt(parte)}</b> de un total de <b>${fmt(total)}</b>?`;
+  } else {
+    total = pick([200,300,400,500,600]);
+    parte = total*p/100;
+    ctx = `De <b>${fmt(total)}</b> piezas fabricadas, <b>${fmt(parte)}</b> salieron defectuosas. ¿Qué porcentaje son defectuosas?`;
+  }
+  return {
+    fileType:"PERITAJE",
+    prompt:ctx,
+    answer:p, kind:"num", unit:"%",
+    hints:[
+      `Buscas qué tanto por ciento es la parte respecto del total.`,
+      `Plantea: x/100 · ${fmt(total)} = ${fmt(parte)}  →  x = ${fmt(parte)} · 100 / ${fmt(total)}`
+    ]
+  };
+}
+
+// NIVEL 4 — variación: aumento o descuento (resultado final)
+function genVariacion(hard){
+  const subir = Math.random()<0.5;
+  const p = pctDescuento();
+  const it = prodPrecio();        // producto + precio realista
+  const base = it.base;
+  const factor = subir ? (1+p/100) : (1-p/100);
+  const ans = base*factor;
+  // marco "El precio de…" → concordancia siempre singular, sin errores de plural
+  const prompt = subir
+    ? `El precio ${deArt(it.art)} ${it.n} es <b>${fmt(base)} €</b> y sube un <b>${p}%</b>. ¿Cuánto cuesta ahora?`
+    : `El precio ${deArt(it.art)} ${it.n} es <b>${fmt(base)} €</b> y tiene un descuento del <b>${p}%</b>. ¿Cuánto se paga?`;
+  return {
+    fileType:"FACTURA SOSPECHOSA",
+    prompt,
+    answer:ans, kind:"num", unit:"€",
+    hints:[
+      subir
+        ? `Subir un ${p}% es multiplicar por el índice 1 + ${fmt(p/100)} = ${fmt(factor)}.`
+        : `Descontar un ${p}% es multiplicar por el índice 1 − ${fmt(p/100)} = ${fmt(factor)}.`,
+      `Operación directa: ${fmt(base)} · ${fmt(factor)} = ?`
+    ]
+  };
+}
+
+// NIVEL 5 — encadenados (incluye trampa) + escena viene aparte
+function genEncadenado(hard){
+  const tipo = pick(["ivades","subesube","trampa","inverso"]);
+  let base = pick(BASES_100);   // múltiplo de 100
+  const dtoPool = [12,14,16,18,22,24,26,28,32,34,36];
+  if(tipo==="trampa"){
+    const p = pick([12,15,18,20,24,25,28,30,35,40]);
+    const ans = base*(1+p/100)*(1-p/100);
+    return {
+      fileType:"CASO ENREVESADO",
+      prompt:`Un precio de <b>${fmt(base)} €</b> sube un <b>${p}%</b> y después baja un <b>${p}%</b>. ¿Cuál es el precio final?`,
+      answer:ans, kind:"num", unit:"€",
+      hints:[
+        `Cuidado: subir y bajar el mismo % NO devuelve al precio inicial. Encadena los dos índices.`,
+        `Operación: ${fmt(base)} · ${fmt(1+p/100)} · ${fmt(1-p/100)} = ?`
+      ]
+    };
+  }
+  if(tipo==="ivades"){
+    const it = prodPrecio(); base = it.base;
+    const dto = pick(dtoPool), iva=21;
+    const ans = base*(1-dto/100)*(1+iva/100);
+    return {
+      fileType:"CASO ENREVESADO",
+      prompt:`El precio ${deArt(it.art)} ${it.n} es <b>${fmt(base)} €</b>. Le aplican un descuento del <b>${dto}%</b> y, sobre el precio rebajado, un <b>${iva}%</b> de IVA. ¿Cuánto se paga?`,
+      answer:ans, kind:"num", unit:"€",
+      hints:[
+        `Encadena los dos índices: descuento (×${fmt(1-dto/100)}) y luego IVA (×${fmt(1+iva/100)}).`,
+        `Operación: ${fmt(base)} · ${fmt(1-dto/100)} · ${fmt(1+iva/100)} = ?`
+      ]
+    };
+  }
+  if(tipo==="subesube"){
+    const a=pick([6,8,11,12,14,15,18]), b=pick([4,6,9,12,16,18,22]);
+    const ans = base*(1+a/100)*(1+b/100);
+    return {
+      fileType:"CASO ENREVESADO",
+      prompt:`Un sueldo de <b>${fmt(base)} €</b> sube un <b>${a}%</b> un año y un <b>${b}%</b> al siguiente. ¿Cuál es el sueldo final?`,
+      answer:ans, kind:"num", unit:"€",
+      hints:[
+        `Dos subidas seguidas: multiplica los dos índices, no sumes los porcentajes.`,
+        `Operación: ${fmt(base)} · ${fmt(1+a/100)} · ${fmt(1+b/100)} = ?`
+      ]
+    };
+  }
+  // inverso encadenado: precio final conocido, halla inicial tras dto
+  const it = prodPrecio();
+  const dto=pick(dtoPool);
+  const inicial = it.base;
+  const final = inicial*(1-dto/100);
+  return {
+    fileType:"CASO ENREVESADO",
+    prompt:`Tras un descuento del <b>${dto}%</b>, el precio ${deArt(it.art)} ${it.n} ha quedado en <b>${fmt(final)} €</b>. ¿Cuál era el precio inicial?`,
+    answer:inicial, kind:"num", unit:"€",
+    hints:[
+      `El precio final es el índice ×${fmt(1-dto/100)} del inicial. Para deshacerlo, divide.`,
+      `Operación: ${fmt(final)} / ${fmt(1-dto/100)} = ?`
+    ]
+  };
+}
+
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* generadores indexados por nivel (1..5) */
+const GENS = [genDirecto, genInversoTotal, genInversoPct, genVariacion, genEncadenado];
+
+/* ============================================================
+   ESCENA (modo verdict): genera un ticket con cálculo
+   correcto o fraudulento, según nivel de dificultad
+   ============================================================ */
+function genEscena(levelIdx){
+  const tienda = pick(TIENDAS);
+  let base, claimed, correct, desc, op;
+  const fraude = Math.random()<0.5;
+
+  if(levelIdx<=1){
+    // descuento simple
+    const p = pctDescuento();
+    base = pick([200,300,400,500,600,800]);
+    correct = base*(1-p/100);
+    op = `Descuento ${p}%`;
+    desc = `Aplican un <b>${p}%</b> de descuento sobre ${fmt(base)} €.`;
+  } else if(levelIdx===2){
+    // aumento
+    const p = pctDescuento();
+    base = pick([200,300,400,500,600]);
+    correct = base*(1+p/100);
+    op = `Subida ${p}%`;
+    desc = `Aplican una subida del <b>${p}%</b> sobre ${fmt(base)} €.`;
+  } else {
+    // encadenado dto + iva
+    const dto=pick([12,16,18,20,24,25]), iva=21;
+    base=pick([200,300,400,500]);
+    correct = base*(1-dto/100)*(1+iva/100);
+    op=`Dto ${dto}% + IVA ${iva}%`;
+    desc=`Descuento del <b>${dto}%</b> y luego <b>${iva}%</b> de IVA sobre ${fmt(base)} €.`;
+  }
+  // producto coherente con el precio fijado (zapatillas nunca a 800 €)
+  const prod = cap(prodParaBase(base).n);
+
+  if(fraude){
+    // error realista: error típico (sumar mal, % sobre precio equivocado, signo)
+    const errores = [
+      correct + pick([2,3,5,4]),
+      correct - pick([2,3,5,4]),
+      Math.round(correct*1.1*100)/100,
+      Math.round(correct*0.9*100)/100
+    ];
+    claimed = pick(errores.filter(e=>!eq(e,correct)));
+    if(claimed===undefined) claimed = correct+3;
+  } else {
+    claimed = correct;
+  }
+
+  return {
+    fileType:"TICKET DE CAJA",
+    prompt:`En <b>${tienda}</b>, ${desc} En el ticket figura un total cobrado de <b>${fmt(claimed)} €</b>. ¿El cálculo es correcto o hay fraude?`,
+    sceneData:{ tienda, prod, base, op, claimed },
+    answer:fraude ? "fraude" : "ok",
+    correctValue:correct,
+    kind:"verdict",
+    hints:[
+      `Calcula tú el total correcto y compáralo con lo cobrado.`,
+      `Total correcto = ${fmt(correct)} €. ¿Coincide con ${fmt(claimed)} €?`
+    ]
+  };
+}
+
+/* ============================================================
+   ESTIMACIÓN (modo bar): marca dónde está el x% de N
+   ============================================================ */
+function genEstim(levelIdx){
+  const p = pick([15,22,28,30,35,42,45,55,60,63,65,72,78,80,38,48]);
+  const base = pick([200,300,400,500,600,800]);
+  const target = base*p/100;
+  return {
+    fileType:"INSPECCIÓN VISUAL",
+    prompt:`Sin calcular con precisión: marca en la regla dónde está el <b>${p}%</b> de <b>${fmt(base)}</b>.`,
+    answer:target, kind:"estim",
+    base, p,
+    hints:[
+      `Ancla en valores fáciles: el 50% es la mitad (${fmt(base/2)}), el 25% es un cuarto.`,
+      `El ${p}% de ${fmt(base)} ronda ${fmt(target)}. Acércate al objetivo.`
+    ]
+  };
+}
+
+/* ============================================================
+   DEFINICIÓN DE MODOS Y NIVELES
+   ============================================================ */
+const LEVEL_NAMES = [
+  {n:"Cálculo directo", s:"El x% de una cantidad"},
+  {n:"Inverso: el total", s:"La parte y su % → el total"},
+  {n:"Inverso: el %", s:"Qué porcentaje es A de B"},
+  {n:"Aumentos y descuentos", s:"Variación con índices"},
+  {n:"Encadenados", s:"IVA, rebajas y la trampa del ±%"}
+];
+
+const MODES = {
+  interrogatorio:{
+    name:"Interrogatorio", icon:"⏱",
+    desc:"Contrarreloj. Diez declaraciones, racha al rojo vivo. Cada acierto seguido multiplica.",
+    file:"EXP. 01", timed:true, rounds:10,
+    levels:5,
+    gen:(lvl,hard)=>GENS[lvl-1](hard),
+    intro:(lvl)=>({
+      tag:`EXPEDIENTE 01-${String(lvl).padStart(2,'0')}`,
+      title:LEVEL_NAMES[lvl-1].n,
+      text:`Tienes a un sospechoso en la sala y el reloj corre. Resuelve cada caso antes de que se agote el tiempo. Encadena aciertos para subir el multiplicador: una racha limpia vale oro, pero un fallo la reinicia.`,
+      examples: lvl===5 ? [
+        {
+          tag:"EXPEDIENTE RESUELTO · 1",
+          enun:`Un ordenador cuesta <b>600 €</b>. Se le aplica un descuento del <b>25%</b> y, sobre el precio rebajado, un <b>21% de IVA</b>. ¿Cuánto se paga?`,
+          steps:[
+            {op:`600 · 0,75 = 450 €`, txt:`Descontar un 25% es multiplicar por el índice 1 − 0,25 = 0,75.`},
+            {op:`450 · 1,21 = 544,50 €`, txt:`Sobre esos 450 €, añadir el 21% de IVA es multiplicar por 1 + 0,21 = 1,21.`}
+          ],
+          res:`Se pagan 544,50 €.`,
+          key:`Clave: encadena los índices uno tras otro → 600 · 0,75 · 1,21.`
+        },
+        {
+          tag:"EXPEDIENTE RESUELTO · 2",
+          enun:`Un precio de <b>200 €</b> sube un <b>20%</b> y después baja un <b>20%</b>. ¿Cuál es el precio final?`,
+          steps:[
+            {op:`200 · 1,20 = 240 €`, txt:`Subir un 20% es multiplicar por el índice 1,20.`},
+            {op:`240 · 0,80 = 192 €`, txt:`Bajar un 20% es multiplicar por 0,80… pero sobre 240 €, no sobre los 200 € iniciales.`}
+          ],
+          res:`El precio final es 192 €, no 200 €.`,
+          key:`Clave: subir y bajar el mismo % NO devuelve al inicio, porque la bajada se aplica sobre una cantidad mayor.`
+        }
+      ] : null
+    })
+  },
+  estimacion:{
+    name:"Inspección", icon:"📏",
+    desc:"Ojo de detective. Estima dónde cae el porcentaje sobre la regla. Cuanto más cerca, más puntos.",
+    file:"EXP. 02", timed:false, rounds:8,
+    levels:3,
+    gen:(lvl,hard)=>genEstim(lvl),
+    unlockExp:300,
+    intro:(lvl)=>({
+      tag:`EXPEDIENTE 02-${String(lvl).padStart(2,'0')}`,
+      title:`Inspección visual · Nivel ${lvl}`,
+      text:`No siempre hay tiempo de calcular. Un buen inspector estima. Arrastra el marcador hasta donde creas que cae el porcentaje y suelta. La puntuación premia la cercanía al valor real: afina el ojo.`
+    })
+  },
+  escena:{
+    name:"Escena del crimen", icon:"🔍",
+    desc:"Tickets sobre la mesa. Algunos cálculos están amañados. Dictamina: correcto o fraude.",
+    file:"EXP. 03", timed:false, rounds:8,
+    levels:3,
+    gen:(lvl,hard)=>genEscena(lvl),
+    unlockExp:800,
+    intro:(lvl)=>({
+      tag:`EXPEDIENTE 03-${String(lvl).padStart(2,'0')}`,
+      title:`Escena del crimen · Nivel ${lvl}`,
+      text:`Un montón de tickets confiscados. Algunos comercios aplican mal los descuentos o el IVA, a veces a su favor. Comprueba cada cálculo y dicta tu veredicto: si las cuentas cuadran es correcto; si no, es fraude.`
+    })
+  }
+};
+
+/* ============================================================
+   ESTADO DE PARTIDA
+   ============================================================ */
+let G = null;
+function newGame(modeId, levelId){
+  const mode = MODES[modeId];
+  G = {
+    modeId, levelId, mode,
+    round:0, rounds:mode.rounds,
+    correct:0, pts:0, streak:0, bestStreak:0, mult:1,
+    failsThisQ:0, q:null, answered:false,
+    timer:null, timeLeft:0
+  };
+}
+
+/* ============================================================
+   NAVEGACIÓN DE VISTAS
+   ============================================================ */
+function show(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $("#view-"+id).classList.add("active");
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    stopTimer();
+    const dest=b.dataset.go;
+    if(dest==="menu"){ renderMenu(); show("menu"); }
+    else if(dest==="levels"){ renderLevels(); show("levels"); }
+  });
+});
+
+/* ============================================================
+   RENDER: MENÚ
+   ============================================================ */
+function renderMenu(){
+  $("#hud-rank").textContent = rankOf(save.exp);
+  $("#hud-score").textContent = "EXP "+fmt(save.exp);
+  const list = $("#mode-list"); list.innerHTML="";
+  Object.entries(MODES).forEach(([id,m])=>{
+    const unlocked = id==="interrogatorio" || save.exp >= (m.unlockExp||0);
+    const card = document.createElement("div");
+    card.className = "mode-card"+(unlocked?"":" locked");
+    card.innerHTML = `
+      <span class="casefile">${m.file}</span>
+      <h3>${m.icon} ${m.name}</h3>
+      <p>${unlocked ? m.desc : `Bloqueado · requiere ${m.unlockExp} EXP (rango ${m.unlockExp>=800?"Inspector":"Agente"})`}</p>`;
+    if(unlocked){
+      card.addEventListener("click",()=>{ openMode(id); });
+    }
+    list.appendChild(card);
+  });
+}
+
+/* ============================================================
+   RENDER: SELECCIÓN DE NIVEL
+   ============================================================ */
+let curMode = null;
+function openMode(id){
+  curMode = id;
+  renderLevels();
+  show("levels");
+}
+function renderLevels(){
+  const m = MODES[curMode];
+  $("#lvl-mode-name").textContent = m.file;
+  $("#lvl-title").textContent = m.name;
+  $("#lvl-sub").textContent = m.desc;
+  const list = $("#lvl-list"); list.innerHTML="";
+  const unlockedUpTo = save.unlocked[curMode] || 1;
+  for(let i=1;i<=m.levels;i++){
+    const open = i<=unlockedUpTo;
+    const best = save.best[curMode+"_"+i];
+    const row = document.createElement("div");
+    row.className = "lvl"+(open?"":" locked");
+    const nm = (curMode==="interrogatorio") ? LEVEL_NAMES[i-1].n : (m.name+" "+i);
+    const sub = (curMode==="interrogatorio") ? LEVEL_NAMES[i-1].s : "";
+    row.innerHTML = `
+      <div class="num">${String(i).padStart(2,'0')}</div>
+      <div class="meta"><h4>${nm}</h4><small>${sub}</small></div>
+      ${ open
+          ? `<div class="stars">${best?("★".repeat(best.stars)+"☆".repeat(3-best.stars)):"———"}</div>`
+          : `<div class="lock">🔒</div>` }`;
+    if(open){ row.addEventListener("click",()=>openIntro(curMode,i)); }
+    list.appendChild(row);
+  }
+}
+
+/* ============================================================
+   RENDER: INTRO DEL CASO
+   ============================================================ */
+let pendingStart = null;
+function openIntro(modeId, levelId){
+  const intro = MODES[modeId].intro(levelId);
+  $("#intro-tag").textContent = intro.tag;
+  $("#intro-title").textContent = intro.title;
+  $("#intro-text").textContent = intro.text;
+  // ejemplos resueltos (si los hay para este nivel)
+  const exBox = $("#intro-examples");
+  exBox.innerHTML = "";
+  if(intro.examples && intro.examples.length){
+    const head = document.createElement("div");
+    head.className = "worked-intro";
+    head.textContent = "Estudia el método antes de empezar";
+    exBox.appendChild(head);
+    intro.examples.forEach(ex=>{
+      const card = document.createElement("div");
+      card.className = "worked";
+      const stepsHtml = ex.steps.map((s,i)=>`
+        <div class="w-step"><span class="w-n">${i+1}</span>
+          <span>${s.txt} <span class="w-op">${s.op}</span></span></div>`).join("");
+      card.innerHTML = `
+        <div class="w-tag">${ex.tag}</div>
+        <div class="w-enun">${ex.enun}</div>
+        ${stepsHtml}
+        <div class="w-res">✓ ${ex.res}</div>
+        <div class="w-key">${ex.key}</div>`;
+      exBox.appendChild(card);
+    });
+  }
+  pendingStart = {modeId, levelId};
+  show("intro");
+}
+$("#btn-start-case").addEventListener("click",()=>{
+  if(!pendingStart) return;
+  startGame(pendingStart.modeId, pendingStart.levelId);
+});
+
+/* ============================================================
+   JUEGO
+   ============================================================ */
+function startGame(modeId, levelId){
+  newGame(modeId, levelId);
+  $("#g-mode").textContent = G.mode.name+" · Nv "+levelId;
+  $("#timer-track").style.display = G.mode.timed ? "block" : "none";
+  buildRoundBar();
+  show("game");
+  nextRound();
+}
+
+function buildRoundBar(){
+  const bar = $("#round-bar"); bar.innerHTML="";
+  for(let i=0;i<G.rounds;i++){
+    const p=document.createElement("div"); p.className="pip"; bar.appendChild(p);
+  }
+}
+function markRound(idx, cls){
+  const pips=$("#round-bar").children;
+  if(pips[idx]) pips[idx].className="pip "+cls;
+}
+
+function updateHud(){
+  $("#g-score").textContent = fmt(G.pts)+" PTS";
+  $("#g-streak").textContent = G.streak>=2 ? ("🔥 x"+G.mult) : "";
+}
+
+function nextRound(){
+  if(G.round >= G.rounds){ endGame(); return; }
+  G.answered=false; G.failsThisQ=0;
+  G.timedOut=false; G.timeoutRetry=false;
+  // marca pip actual
+  if(G.round>0){} // anterior ya marcada
+  markRound(G.round,"cur");
+  // genera pregunta
+  const hard = G.levelId>=4; // dificultad por nivel ya está en gen; flag extra para 1-3 niveles altos
+  G.q = G.mode.gen(G.levelId, false);
+  $("#file-type").textContent = G.q.fileType;
+  $("#file-no").textContent = "Nº "+String(rint(100,999));
+  $("#prompt").innerHTML = G.q.prompt;
+  $("#q-data").innerHTML = "";
+  $("#feedback").style.display="none";
+  $("#feedback").className="feedback";
+  $("#next-row").style.display="none";
+  updateHud();
+  renderAnswerZone();
+  if(G.mode.timed) startTimer(G.levelId>=4?22:18);
+}
+
+/* --------- render de la zona de respuesta según tipo --------- */
+function renderAnswerZone(){
+  const z=$("#answer-zone"); z.innerHTML="";
+  const q=G.q;
+  if(q.kind==="num"){
+    const wrap=document.createElement("div");
+    wrap.className="numpad-wrap";
+    wrap.innerHTML=`
+      <input class="numfield" id="numfield" inputmode="decimal" autocomplete="off"
+             placeholder="${q.unit==='%'?'%':'?'}">
+      <button class="btn amber" style="width:auto;padding:0 22px" id="btn-submit">OK</button>`;
+    z.appendChild(wrap);
+    const f=$("#numfield");
+    f.focus();
+    f.addEventListener("keydown",e=>{ if(e.key==="Enter") submitNum(); });
+    $("#btn-submit").addEventListener("click",submitNum);
+  }
+  else if(q.kind==="verdict"){
+    // ticket
+    const sd=q.sceneData;
+    const r=document.createElement("div");
+    r.className="receipt";
+    r.innerHTML=`
+      <div class="r-head">${sd.tienda}</div>
+      <div class="r-line"><span>Artículo</span><span>${sd.prod}</span></div>
+      <div class="r-line"><span>Precio base</span><span>${fmt(sd.base)} €</span></div>
+      <div class="r-line"><span>${sd.op}</span><span></span></div>
+      <div class="r-total"><span>TOTAL COBRADO</span><span>${fmt(sd.claimed)} €</span></div>`;
+    z.appendChild(r);
+    const v=document.createElement("div");
+    v.className="verdict";
+    v.innerHTML=`
+      <button class="ok" id="v-ok">✓ Correcto</button>
+      <button class="fraud" id="v-fraud">✕ Fraude</button>`;
+    z.appendChild(v);
+    $("#v-ok").addEventListener("click",()=>submitVerdict("ok"));
+    $("#v-fraud").addEventListener("click",()=>submitVerdict("fraude"));
+  }
+  else if(q.kind==="estim"){
+    const e=document.createElement("div");
+    e.className="estim";
+    e.innerHTML=`
+      <div class="bar-label">Arrastra para acercarte y afina con − / + (o las flechas ←/→) hasta clavar el valor.</div>
+      <div class="bar-track" id="bar-track">
+        <div class="bar-fill" id="bar-fill"></div>
+        <div class="target-marker" id="target-marker"></div>
+        <div class="bar-marker" id="bar-marker"></div>
+      </div>
+      <div class="bar-scale"><span>0</span><span>${fmt(q.base/2)}</span><span>${fmt(q.base)}</span></div>
+      <div class="estim-val" id="estim-val">—</div>
+      <div class="nudge-row">
+        <button class="nudge" id="nz-m10">−10</button>
+        <button class="nudge" id="nz-m1">−1</button>
+        <button class="nudge" id="nz-p1">+1</button>
+        <button class="nudge" id="nz-p10">+10</button>
+      </div>
+      <button class="btn amber" id="btn-estim-ok" style="margin-top:14px">Fijar marca</button>`;
+    z.appendChild(e);
+    setupEstim();
+  }
+}
+
+/* --------- NUM submit --------- */
+function submitNum(){
+  if(G.answered) return;
+  let raw=$("#numfield").value.trim();
+  if(raw===""){ return; }
+  // Notación española: coma = decimal, punto = millares.
+  // Excepción tolerante: un punto seguido de 1-2 cifras y sin coma se
+  // interpreta como decimal mal escrito (p.ej. "36.8" → 36,8).
+  if(/,/.test(raw)){ raw=raw.replace(/\./g,'').replace(',','.'); }
+  else if(/^\d+\.\d{1,2}$/.test(raw)){ /* decimal con punto: dejar tal cual */ }
+  else { raw=raw.replace(/\./g,''); }
+  const val=parseFloat(raw);
+  if(isNaN(val)){ return; }
+  const ok = eq(val, G.q.answer);
+  if(G.timeoutRetry){ resolveTimeoutAttempt(ok); return; }
+  resolve(ok, fmt(G.q.answer)+(G.q.unit?(" "+G.q.unit):""));
+}
+
+/* --------- VERDICT submit --------- */
+function submitVerdict(choice){
+  if(G.answered) return;
+  const ok = (choice===G.q.answer);
+  const truth = G.q.answer==="fraude"
+    ? `Era FRAUDE. El total correcto eran ${fmt(G.q.correctValue)} €.`
+    : `Era CORRECTO. El total real eran ${fmt(G.q.correctValue)} €.`;
+  // deshabilita
+  $("#v-ok").disabled=true; $("#v-fraud").disabled=true;
+  if(choice==="ok") $("#v-ok").style.background = ok?"var(--verde)":"var(--carmin)";
+  else $("#v-fraud").style.background = ok?"var(--verde)":"var(--carmin)";
+  resolve(ok, truth);
+}
+
+/* --------- ESTIM --------- */
+let estimState=null;
+let estimCleanup=null;
+function setupEstim(){
+  if(estimCleanup){ estimCleanup(); estimCleanup=null; }   // evita listeners acumulados
+  const track=$("#bar-track"), marker=$("#bar-marker"),
+        fill=$("#bar-fill"), valEl=$("#estim-val");
+  const base=G.q.base;
+  estimState={ val:Math.round(base*0.5), done:false };
+  function render(){
+    const pct=estimState.val/base*100;
+    marker.style.left=pct+"%"; fill.style.width=pct+"%";
+    valEl.textContent=fmt(estimState.val);
+  }
+  function setVal(v){ estimState.val=Math.max(0,Math.min(base,Math.round(v))); render(); }
+  function placeX(clientX){
+    const r=track.getBoundingClientRect();
+    let x=(clientX-r.left)/r.width; x=Math.max(0,Math.min(1,x));
+    setVal(x*base);
+  }
+  let dragging=false;
+  function getX(e){ return e.touches?e.touches[0].clientX:e.clientX; }
+  const down=e=>{ if(estimState.done) return; dragging=true; placeX(getX(e)); };
+  const move=e=>{ if(dragging){ placeX(getX(e)); e.preventDefault(); } };
+  const up=()=>{ dragging=false; };
+  const key=e=>{
+    if(estimState.done) return;
+    if(e.key==="ArrowLeft"){ setVal(estimState.val-(e.shiftKey?10:1)); e.preventDefault(); }
+    else if(e.key==="ArrowRight"){ setVal(estimState.val+(e.shiftKey?10:1)); e.preventDefault(); }
+  };
+  track.addEventListener("mousedown",down);
+  track.addEventListener("touchstart",down,{passive:true});
+  window.addEventListener("mousemove",move);
+  window.addEventListener("touchmove",move,{passive:false});
+  window.addEventListener("mouseup",up);
+  window.addEventListener("touchend",up);
+  window.addEventListener("keydown",key);
+  // botones de ajuste fino
+  const nudge=s=>()=>{ if(!estimState.done) setVal(estimState.val+s); };
+  $("#nz-m10").addEventListener("click",nudge(-10));
+  $("#nz-m1").addEventListener("click",nudge(-1));
+  $("#nz-p1").addEventListener("click",nudge(1));
+  $("#nz-p10").addEventListener("click",nudge(10));
+  estimCleanup=()=>{
+    window.removeEventListener("mousemove",move);
+    window.removeEventListener("touchmove",move);
+    window.removeEventListener("mouseup",up);
+    window.removeEventListener("touchend",up);
+    window.removeEventListener("keydown",key);
+  };
+  render();
+  $("#btn-estim-ok").addEventListener("click",submitEstim);
+}
+function submitEstim(){
+  if(G.answered || estimState.done) return;
+  estimState.done=true;
+  const guess = estimState.val;
+  const target = G.q.answer;
+  const err = Math.abs(guess-target)/G.q.base*100; // error en puntos porcentuales
+  // mostrar objetivo
+  const tm=$("#target-marker");
+  tm.style.display="block";
+  tm.style.left=(target/G.q.base*100)+"%";
+  $("#btn-estim-ok").disabled=true;
+  // puntuación por cercanía
+  let quality, msg;
+  if(err<=2){ quality="good"; msg=`¡Ojo de lince! Marcaste ${fmt(guess)}, el valor real es ${fmt(target)}.`; }
+  else if(err<=6){ quality="hint"; msg=`Cerca. Marcaste ${fmt(guess)}, el valor real es ${fmt(target)}.`; }
+  else { quality="bad"; msg=`Desviado. Marcaste ${fmt(guess)}, el valor real es ${fmt(target)}.`; }
+  const ok = err<=6;
+  // puntos escalan con cercanía (máx 100)
+  const prox = Math.max(0, Math.round(100 - err*7));
+  resolveEstim(ok, msg, quality, prox);
+}
+
+/* ============================================================
+   TIMEOUT: el tiempo se agota. NO se revela la respuesta.
+   Se rompe la racha y se pierde la ronda (el reloj importa),
+   pero se abre una prórroga SIN reloj para que resuelvan ellos.
+   ============================================================ */
+function handleTimeout(){
+  if(G.answered || G.timeoutRetry) return;
+  G.timedOut=true;
+  G.timeoutRetry=true;
+  // el cronómetro tiene consecuencias: racha rota y ronda perdida
+  G.streak=0; G.mult=1;
+  recordError(false);        // se contabiliza el fallo (una sola vez)
+  markRound(G.round,"fail");
+  updateHud();
+  // pista de método, NUNCA la solución
+  const h=G.q.hints[0];
+  fb("hint","TIEMPO AGOTADO · PRÓRROGA",
+     `Se acabó el tiempo y has perdido la racha. Pero el caso sigue abierto: resuélvelo tú, sin reloj. ${h}`);
+  // devolver el control para que calculen
+  const f=$("#numfield");
+  if(f){ f.disabled=false; f.value=""; f.focus(); f.style.borderColor="var(--ambar)"; }
+  const b=$("#btn-submit"); if(b) b.disabled=false;
+  // permitir pasar de caso sin ver la respuesta
+  $("#next-row").style.display="block";
+  $("#btn-next").textContent="Dejar sin resolver ›";
+}
+
+/* intento durante la prórroga (sin reloj). Tampoco revela la respuesta. */
+function resolveTimeoutAttempt(ok){
+  if(G.answered) return;
+  if(ok){
+    G.answered=true;
+    const f=$("#numfield"); if(f){ f.disabled=true; f.style.borderColor="var(--verde)"; }
+    const b=$("#btn-submit"); if(b) b.disabled=true;
+    G.pts += 25;             // reconocimiento simbólico por resolverlo
+    fb("good","RESUELTO EN PRÓRROGA",
+       "Fuera de tiempo, pero lo has sacado tú. Eso es lo que cuenta. +25 pts");
+    updateHud();
+    $("#next-row").style.display="block";
+    $("#btn-next").textContent = (G.round+1>=G.rounds)?"Cerrar informe ›":"Siguiente caso ›";
+  } else {
+    // sigue sin revelar: otra pista y nuevo intento
+    G.failsThisQ++;
+    showHint(Math.min(G.failsThisQ+1, G.q.hints.length));
+    const f=$("#numfield"); if(f){ f.value=""; f.focus(); f.style.borderColor="var(--ambar)"; }
+    $("#dossier").classList.add("shake");
+    setTimeout(()=>$("#dossier").classList.remove("shake"),420);
+  }
+}
+
+/* ============================================================
+   RESOLUCIÓN GENÉRICA
+   ============================================================ */
+function resolve(ok, truthText){
+  if(G.answered) return;
+  stopTimer();
+  // num: pintar campo
+  if(G.q.kind==="num"){
+    const f=$("#numfield"); if(f){ f.disabled=true;
+      f.style.borderColor = ok?"var(--verde)":"var(--carmin)"; }
+    const b=$("#btn-submit"); if(b) b.disabled=true;
+  }
+  if(!ok){
+    G.failsThisQ++;
+    // primer/segundo fallo -> pista, NO bloquea (excepto si modo verdict ya resolvió)
+    if(G.q.kind==="num" && G.failsThisQ<=2 && !G.timedOut){
+      showHint(G.failsThisQ);
+      // reactivar para reintento
+      const f=$("#numfield"); if(f){ f.disabled=false; f.value=""; f.focus();
+        f.style.borderColor="#3a362c"; }
+      const b=$("#btn-submit"); if(b) b.disabled=false;
+      $("#dossier").classList.add("shake");
+      setTimeout(()=>$("#dossier").classList.remove("shake"),420);
+      return; // no cuenta como ronda fallada todavía
+    }
+  }
+  finishRound(ok, truthText);
+}
+function resolveEstim(ok, msg, quality, prox){
+  if(G.answered) return;
+  G.answered=true;
+  recordError(ok);
+  if(ok){
+    G.correct++; G.streak++; G.bestStreak=Math.max(G.bestStreak,G.streak);
+    G.mult=Math.min(5,1+Math.floor(G.streak/2));
+    G.pts += prox*G.mult;
+    fb(quality, quality==="good"?"VISTA CERTERA":"ANOTADO", msg+` · +${prox*G.mult} pts`);
+    markRound(G.round, "done");
+  } else {
+    G.streak=0; G.mult=1;
+    fb("bad","FUERA DE RANGO", msg);
+    markRound(G.round, "fail");
+  }
+  updateHud();
+  endRoundUI();
+}
+
+function finishRound(ok, truthText){
+  G.answered=true;
+  recordError(ok);
+  if(ok){
+    G.correct++; G.streak++; G.bestStreak=Math.max(G.bestStreak,G.streak);
+    G.mult = Math.min(5, 1+Math.floor(G.streak/2));
+    let base = 100;
+    if(G.failsThisQ===1) base=60;
+    else if(G.failsThisQ>=2) base=30;
+    const gained = base*G.mult;
+    G.pts += gained;
+    fb("good", G.streak>=3?("RACHA x"+G.mult):"CASO RESUELTO",
+       (G.failsThisQ?("Lo sacaste tras "+G.failsThisQ+(G.failsThisQ>1?" pistas":" pista")+". "):"")
+       +`+${gained} pts`);
+    markRound(G.round,"done");
+  } else {
+    G.streak=0; G.mult=1;
+    fb("bad", G.timedOut?"TIEMPO AGOTADO":"CASO SIN RESOLVER", truthText);
+    markRound(G.round,"fail");
+  }
+  G.timedOut=false;
+  updateHud();
+  endRoundUI();
+}
+
+function endRoundUI(){
+  $("#next-row").style.display="block";
+  $("#btn-next").textContent = (G.round+1>=G.rounds)?"Cerrar informe ›":"Siguiente caso ›";
+}
+
+$("#btn-next").addEventListener("click",()=>{
+  G.round++;
+  nextRound();
+});
+
+/* feedback helpers */
+function fb(cls,label,text){
+  const f=$("#feedback");
+  f.className="feedback "+cls;
+  f.style.display="block";
+  f.innerHTML=`<span class="lbl">${label}</span>${text}`;
+}
+function showHint(n){
+  const h=G.q.hints[Math.min(n,G.q.hints.length)-1];
+  fb("hint", n===1?"PISTA DEL FORENSE":"SEGUNDA PISTA", h);
+}
+
+/* diagnóstico de errores por nivel (para la profe) */
+function recordError(ok){
+  const key=G.modeId+"_"+G.levelId;
+  if(!save.errors[key]) save.errors[key]={hits:0,miss:0};
+  if(ok) save.errors[key].hits++; else save.errors[key].miss++;
+  persist();
+}
+
+/* ============================================================
+   TEMPORIZADOR
+   ============================================================ */
+function startTimer(secs){
+  G.timeLeft=secs; G.timeMax=secs; G.timedOut=false;
+  $("#timer-fill").style.width="100%";
+  G.timer=setInterval(()=>{
+    G.timeLeft-=0.1;
+    const pct=Math.max(0,G.timeLeft/G.timeMax*100);
+    $("#timer-fill").style.width=pct+"%";
+    if(G.timeLeft<=0){
+      stopTimer();
+      if(!G.answered){ handleTimeout(); }
+    }
+  },100);
+}
+function stopTimer(){ if(G&&G.timer){ clearInterval(G.timer); G.timer=null; } }
+
+/* ============================================================
+   FIN DE PARTIDA / INFORME
+   ============================================================ */
+function endGame(){
+  stopTimer();
+  const maxPerQ = (G.modeId==="estimacion")?100*5: 100*5;
+  const ratio = G.correct/G.rounds;
+  let stars = ratio>=0.9?3 : ratio>=0.6?2 : ratio>=0.3?1 : 0;
+  // EXP
+  const expGain = G.pts;
+  save.exp += Math.round(expGain*0.1); // EXP es 10% de los puntos del caso
+  // best
+  const key=G.modeId+"_"+G.levelId;
+  const prev=save.best[key];
+  if(!prev || G.pts>prev.pts || stars>prev.stars){
+    save.best[key]={stars:Math.max(stars,prev?prev.stars:0), pts:Math.max(G.pts,prev?prev.pts:0)};
+  }
+  // desbloqueo siguiente nivel si >=2 estrellas
+  if(stars>=2){
+    const cur=save.unlocked[G.modeId]||1;
+    if(G.levelId>=cur && G.levelId<G.mode.levels){
+      save.unlocked[G.modeId]=G.levelId+1;
+    }
+  }
+  // desbloqueo de modos por EXP
+  if(save.exp>=300) save.modesUnlocked.estimacion=true;
+  if(save.exp>=800) save.modesUnlocked.escena=true;
+  persist();
+
+  // render
+  $("#res-stars").textContent = "★".repeat(stars)+"☆".repeat(3-stars);
+  $("#res-correct").textContent = G.correct+"/"+G.rounds;
+  $("#res-pts").textContent = fmt(G.pts);
+  $("#res-best").textContent = G.bestStreak;
+  const newRank = rankOf(save.exp);
+  let msg;
+  if(stars===3){ msg=`Caso cerrado con honores. ${newRank} confirmado. Has ganado ${Math.round(expGain*0.1)} EXP.`;
+    $("#res-stamp").textContent="CASO CERRADO"; }
+  else if(stars>=2){ msg=`Buen trabajo, detective. Caso resuelto. +${Math.round(expGain*0.1)} EXP. Nivel siguiente desbloqueado.`;
+    $("#res-stamp").textContent="RESUELTO"; }
+  else if(stars===1){ msg=`El caso se resolvió a medias. Revisa las pistas del forense y vuelve a intentarlo. +${Math.round(expGain*0.1)} EXP.`;
+    $("#res-stamp").textContent="PENDIENTE"; }
+  else { msg=`Caso archivado sin resolver. No te rindas: cada pista te acerca al método. +${Math.round(expGain*0.1)} EXP.`;
+    $("#res-stamp").textContent="ARCHIVADO"; }
+  $("#res-msg").textContent=msg;
+  show("result");
+}
+
+$("#btn-retry").addEventListener("click",()=>startGame(G.modeId,G.levelId));
+$("#btn-back-menu").addEventListener("click",()=>{ stopTimer(); renderMenu(); show("menu"); });
+$("#btn-back-levels").addEventListener("click",()=>{ renderLevels(); show("levels"); });
+
+/* ============================================================
+   RESET
+   ============================================================ */
+$("#btn-reset").addEventListener("click",()=>{
+  if(confirm("¿Borrar todo el progreso del expediente? Esto no se puede deshacer.")){
+    save=defaultSave(); persist(); renderMenu();
+  }
+});
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+renderMenu();
+</script>
+</body>
+</html>
